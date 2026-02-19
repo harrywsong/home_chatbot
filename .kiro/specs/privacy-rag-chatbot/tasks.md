@@ -59,14 +59,14 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test logout revokes session
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6_
 
-- [ ] 3. Implement authorization and access control
-  - [ ] 3.1 Create permission checking system
+- [x] 3. Implement authorization and access control
+  - [x] 3.1 Create permission checking system
     - Implement checkPermissions() function for user/document access
     - Implement role-based access control (Regular_User vs Superuser)
     - Create decorator for protecting endpoints by role
     - _Requirements: 2.3, 3.1, 3.2_
 
-  - [ ] 3.2 Implement per-user data isolation
+  - [x] 3.2 Implement per-user data isolation
     - Add ownerId filtering to all document queries
     - Implement accessibleDocuments calculation (own docs + share codes)
     - Create database query filters for user isolation

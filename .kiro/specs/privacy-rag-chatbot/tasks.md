@@ -80,34 +80,34 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - **Property 7: Superuser Omniscience**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
 
-- [ ] 4. Implement document models and database schema
-  - [ ] 4.1 Create Document model and table
+- [x] 4. Implement document models and database schema
+  - [x] 4.1 Create Document model and table
     - Define Document model with documentId, ownerId, fileName, fileType, uploadDate, size, status, metadata
     - Create database migration for documents table
     - Add foreign key constraint to users table
     - _Requirements: 17.1, 17.2, 17.3, 17.6_
 
-  - [ ] 4.2 Create VectorChunk model and table
+  - [x] 4.2 Create VectorChunk model and table
     - Define VectorChunk model with chunkId, documentId, ownerId, content, embedding, metadata
     - Create database migration with pgvector column for embeddings
     - Add indexes for ownerId and documentId
     - Create vector similarity search index (HNSW or IVF)
     - _Requirements: 5.5, 18.1, 18.2, 18.3, 18.4_
 
-  - [ ] 4.3 Create Image model and table
+  - [x] 4.3 Create Image model and table
     - Define Image model with imageId, documentId, ownerId, imageData, format, analysis, ocrText, structuredData
     - Create database migration for images table
     - Add foreign key constraint to documents table
     - _Requirements: 6.5, 17.5_
 
-  - [ ] 4.4 Create ShareCode model and table
+  - [x] 4.4 Create ShareCode model and table
     - Define ShareCode model with code, documentId, ownerId, createdAt, expiresAt, usageCount, lastUsedBy, lastUsedAt
     - Create database migration for share_codes table
     - Add unique constraint on code column
     - Add index on expiresAt for efficient cleanup
     - _Requirements: 8.1, 8.2, 8.3_
 
-  - [ ] 4.5 Create AuditLog model and table
+  - [x] 4.5 Create AuditLog model and table
     - Define AuditLog model with entryId, timestamp, userId, action, resourceId, ipAddress, success, details
     - Create database migration for audit_logs table
     - Add indexes on userId, action, and timestamp

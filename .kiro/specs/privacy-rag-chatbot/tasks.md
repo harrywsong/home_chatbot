@@ -117,8 +117,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
 - [x] 5. Checkpoint - Ensure database schema is complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Implement Ollama client integration
-  - [ ] 6.1 Create Ollama client wrapper
+- [x] 6. Implement Ollama client integration
+  - [x] 6.1 Create Ollama client wrapper
     - Implement connection to local Ollama service
     - Create generateEmbedding() function for text embeddings
     - Create generateResponse() function for text generation

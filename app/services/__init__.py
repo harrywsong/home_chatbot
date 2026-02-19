@@ -3,6 +3,7 @@ from app.services.auth_service import AuthService, AuthenticationError, create_u
 from app.services.authorization_service import AuthorizationService, AccessDeniedError
 from app.services.decorators import get_current_user, require_role, require_superuser, require_authenticated
 from app.services.data_access_service import DataAccessService
+from app.services.ollama_client import OllamaClient, OllamaServiceUnavailableError, ollama_client
 
 __all__ = [
     "AuthService",
@@ -15,4 +16,7 @@ __all__ = [
     "require_superuser",
     "require_authenticated",
     "DataAccessService",
+    "OllamaClient",
+    "OllamaServiceUnavailableError",
+    "ollama_client",
 ]

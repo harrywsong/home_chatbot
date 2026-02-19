@@ -114,7 +114,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Make table append-only (no updates or deletes)
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-- [ ] 5. Checkpoint - Ensure database schema is complete
+- [x] 5. Checkpoint - Ensure database schema is complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Implement Ollama client integration

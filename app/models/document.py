@@ -37,7 +37,7 @@ class Document(Base):
     upload_date = Column(DateTime, nullable=False, default=datetime.utcnow)
     size = Column(Integer, nullable=False)  # File size in bytes
     status = Column(Enum(ProcessingStatus), nullable=False, default=ProcessingStatus.PENDING)
-    metadata = Column(JSON, nullable=True, default=dict)  # Flexible metadata storage
+    doc_metadata = Column(JSON, nullable=True, default=dict)  # Flexible metadata storage
     chunks = Column(ARRAY(UUID(as_uuid=True)), nullable=True)  # Array of chunk IDs
     images = Column(ARRAY(UUID(as_uuid=True)), nullable=True)  # Array of image IDs
     error_message = Column(String(1000), nullable=True)  # Error message if processing failed

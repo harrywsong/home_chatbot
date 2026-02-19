@@ -45,7 +45,7 @@ def upgrade() -> None:
         sa.Column('upload_date', sa.DateTime(), nullable=False),
         sa.Column('size', sa.Integer(), nullable=False),
         sa.Column('status', sa.Enum('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED', name='processingstatus'), nullable=False),
-        sa.Column('metadata', postgresql.JSON(astext_type=sa.Text()), nullable=True),
+        sa.Column('doc_metadata', postgresql.JSON(astext_type=sa.Text()), nullable=True),
         sa.Column('chunks', postgresql.ARRAY(postgresql.UUID(as_uuid=True)), nullable=True),
         sa.Column('images', postgresql.ARRAY(postgresql.UUID(as_uuid=True)), nullable=True),
         sa.Column('error_message', sa.String(length=1000), nullable=True),

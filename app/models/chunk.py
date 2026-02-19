@@ -24,7 +24,7 @@ class VectorChunk(Base):
     image_references = Column(JSON, nullable=True, default=list)  # Images in this chunk
     
     # Relationships
-    document = relationship("Document", back_populates="chunks")
+    document = relationship("Document", back_populates="vector_chunks")
     
     def __repr__(self):
         return f"<VectorChunk(chunk_id={self.chunk_id}, document_id={self.document_id}, position={self.position})>"

@@ -23,7 +23,7 @@ class Image(Base):
     confidence = Column(String(10), nullable=True)  # Confidence score for analysis
     
     # Relationships
-    document = relationship("Document", back_populates="images")
+    document = relationship("Document", back_populates="image_records")
     
     def __repr__(self):
         return f"<Image(image_id={self.image_id}, document_id={self.document_id}, format={self.format})>"

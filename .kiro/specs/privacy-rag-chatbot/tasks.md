@@ -388,8 +388,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Revoke share code
     - _Requirements: 8.6_
 
-- [ ] 18. Implement daily share code refresh scheduler
-  - [ ] 18.1 Create share code refresh function
+- [x] 18. Implement daily share code refresh scheduler
+  - [x] 18.1 Create share code refresh function
     - Implement refreshAllShareCodes() following design algorithm
     - Get all active share codes
     - Regenerate each code with new random value
@@ -398,7 +398,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Delete expired codes
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-  - [ ] 18.2 Create scheduler for daily execution
+  - [x] 18.2 Create scheduler for daily execution
     - Set up APScheduler or similar for cron-like scheduling
     - Schedule refresh at 12:00:00 AM EST daily
     - Log refresh completion with count

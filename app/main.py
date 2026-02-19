@@ -1,13 +1,27 @@
 """Main FastAPI application entry point."""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from app.config import settings
+from app.scheduler import start_scheduler, stop_scheduler
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan context manager for startup and shutdown events."""
+    # Startup: Start the background scheduler
+    start_scheduler()
+    yield
+    # Shutdown: Stop the background scheduler
+    stop_scheduler()
+
 
 # Create FastAPI application
 app = FastAPI(
     title="Privacy-Focused RAG Chatbot",
     description="Local-first multi-modal document processing system with strict privacy guarantees",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Configure CORS for local access only

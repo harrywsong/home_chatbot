@@ -279,3 +279,81 @@ class ShareCodeService:
         except Exception as e:
             self.db.rollback()
             raise ShareCodeError(f"Failed to revoke share code: {str(e)}")
+
+    def refresh_all_share_codes(self) -> Dict[str, Any]:
+        """Refresh all active share codes with new values and expiration times.
+        
+        This function is designed to be called daily at 12:00:00 AM EST by the scheduler.
+        It regenerates all active share codes with new random values, updates their
+        expiration times to the next midnight EST, resets usage counters, and deletes
+        expired codes.
+        
+        Returns:
+            Dictionary containing:
+                - refreshed_count: Number of codes refreshed
+                - timestamp: Time of refresh operation
+                
+        Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5
+        """
+        current_time = datetime.utcnow()
+        
+        # Step 1: Get all active share codes (WHERE expiresAt > currentTime)
+        active_codes = self.db.query(ShareCode).filter(
+            ShareCode.expires_at > current_time
+        ).all()
+        
+        refreshed_count = 0
+        next_expiry = self._calculate_next_midnight_est(current_time)
+        
+        # Step 2: Regenerate each code
+        for old_code in active_codes:
+            # Generate new unique code
+            max_attempts = 10
+            new_code = None
+            
+            for attempt in range(max_attempts):
+                candidate_code = self._generate_secure_code(settings.share_code_length)
+                
+                # Ensure uniqueness (check against existing codes, excluding current one)
+                existing = self.db.query(ShareCode).filter(
+                    ShareCode.code == candidate_code
+                ).first()
+                
+                if not existing:
+                    new_code = candidate_code
+                    break
+            
+            if new_code is None:
+                # Skip this code if we can't generate a unique one
+                continue
+            
+            # Step 3: Update the entry with new code, reset createdAt, set expiresAt, reset usageCount
+            old_code.code = new_code
+            old_code.created_at = current_time
+            old_code.expires_at = next_expiry
+            old_code.usage_count = 0
+            old_code.last_used_by = None
+            old_code.last_used_at = None
+            
+            refreshed_count += 1
+        
+        # Step 4: Delete all expired codes (WHERE expiresAt <= currentTime)
+        expired_codes = self.db.query(ShareCode).filter(
+            ShareCode.expires_at <= current_time
+        ).all()
+        
+        for expired_code in expired_codes:
+            self.db.delete(expired_code)
+        
+        # Commit all changes
+        try:
+            self.db.commit()
+        except Exception as e:
+            self.db.rollback()
+            raise ShareCodeError(f"Failed to refresh share codes: {str(e)}")
+        
+        # Step 5: Return result
+        return {
+            'refreshed_count': refreshed_count,
+            'timestamp': current_time
+        }

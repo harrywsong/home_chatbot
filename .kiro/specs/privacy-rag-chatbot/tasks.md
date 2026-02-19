@@ -280,8 +280,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Verify user has access to document
     - _Requirements: 2.3, 17.6_
 
-- [ ] 13. Implement RAG query service
-  - [ ] 13.1 Create query embedding and retrieval
+- [x] 13. Implement RAG query service
+  - [x] 13.1 Create query embedding and retrieval
     - Implement generateQueryEmbedding() function
     - Implement retrieveRelevantChunks() with similarity search
     - Filter chunks by accessible document IDs (ownerId + share codes)
@@ -289,14 +289,14 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Limit to top-k results (configurable, default 50)
     - _Requirements: 7.1, 7.2, 7.3, 16.1, 16.2, 16.3, 16.4, 16.5_
 
-  - [ ] 13.2 Create context building with image descriptions
+  - [x] 13.2 Create context building with image descriptions
     - Implement buildContext() function
     - Include chunk content in context
     - Add image descriptions and OCR text for referenced images
     - Track source documents for citations
     - _Requirements: 7.4, 7.6_
 
-  - [ ] 13.3 Create response generation
+  - [x] 13.3 Create response generation
     - Implement generateResponse() using Ollama
     - Build prompt with question and context
     - Generate natural language answer

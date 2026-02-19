@@ -137,32 +137,32 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test error handling when service unavailable
     - _Requirements: 11.1, 11.2, 11.3, 13.2_
 
-- [ ] 7. Implement document parsing and text extraction
-  - [ ] 7.1 Create PDF parser
+- [x] 7. Implement document parsing and text extraction
+  - [x] 7.1 Create PDF parser
     - Implement extractPDFContent() using PyPDF2
     - Extract text content by page
     - Extract embedded images from PDF
     - Handle corrupted PDFs gracefully
     - _Requirements: 4.1, 13.1_
 
-  - [ ] 7.2 Create Word document parser
+  - [x] 7.2 Create Word document parser
     - Implement extractWordContent() using python-docx
     - Extract text content and formatting
     - Extract embedded images
     - _Requirements: 4.2_
 
-  - [ ] 7.3 Create Excel parser
+  - [x] 7.3 Create Excel parser
     - Implement extractExcelContent() using openpyxl
     - Extract cell contents as structured text
     - Handle multiple sheets
     - _Requirements: 4.3_
 
-  - [ ] 7.4 Create text file parser
+  - [x] 7.4 Create text file parser
     - Implement extractTextContent() for plain text files
     - Handle various text encodings (UTF-8, Latin-1, etc.)
     - _Requirements: 4.4_
 
-  - [ ] 7.5 Implement file validation
+  - [x] 7.5 Implement file validation
     - Create validateFileSize() function (max 100MB for documents, 10MB for images)
     - Create validateFileType() function for supported formats
     - Create validateImageFormat() function (PNG, JPG, JPEG, GIF, BMP)

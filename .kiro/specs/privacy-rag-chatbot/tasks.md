@@ -328,8 +328,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
 - [x] 15. Checkpoint - Ensure RAG query system is working
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 16. Implement share code service
-  - [ ] 16.1 Create share code generation
+- [x] 16. Implement share code service
+  - [x] 16.1 Create share code generation
     - Implement generateShareCode() function following design algorithm
     - Generate cryptographically secure 12-character alphanumeric code
     - Ensure uniqueness across active codes
@@ -337,14 +337,14 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Store share code in database
     - _Requirements: 8.1, 8.2, 8.3_
 
-  - [ ] 16.2 Create share code validation
+  - [x] 16.2 Create share code validation
     - Implement validateShareCode() function
     - Check code exists and not expired
     - Update usageCount and lastUsedBy on valid use
     - Return document access information
     - _Requirements: 8.4, 8.5_
 
-  - [ ] 16.3 Create share code revocation
+  - [x] 16.3 Create share code revocation
     - Implement revokeShareCode() function
     - Verify user owns the document
     - Delete share code from database

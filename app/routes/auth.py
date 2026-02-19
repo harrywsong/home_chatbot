@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.services.auth_service import AuthService, AuthenticationError
+from app.services.audit_service import AuditService
 from app.models.user import UserRole
 
 
@@ -74,9 +75,16 @@ async def login(
     try:
         # Create auth service
         auth_service = AuthService(db)
+        audit_service = AuditService(db)
         
         # Authenticate user
         auth_result = auth_service.authenticate(request.username, request.password)
+        
+        # Log successful login
+        audit_service.log_login(
+            user_id=auth_result['user_id'],
+            username=auth_result['username']
+        )
         
         return LoginResponse(
             success=auth_result['success'],
@@ -87,6 +95,13 @@ async def login(
         )
         
     except AuthenticationError as e:
+        # Log failed login attempt
+        audit_service = AuditService(db)
+        audit_service.log_login_failed(
+            username=request.username,
+            reason=str(e)
+        )
+        
         # Return 401 Unauthorized for invalid credentials
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -128,6 +143,13 @@ async def logout(
         
         # Add token to revocation list
         revoked_sessions.add(token)
+        
+        # Log logout
+        audit_service = AuditService(db)
+        audit_service.log_logout(
+            user_id=session_info['user_id'],
+            username=session_info['username']
+        )
         
         return LogoutResponse(
             success=True,

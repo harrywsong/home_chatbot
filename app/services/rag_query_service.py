@@ -10,6 +10,7 @@ from app.models.chunk import VectorChunk
 from app.models.document import Document
 from app.models.image import Image
 from app.models.audit_log import AuditLog, AuditAction
+from app.services.audit_service import AuditService
 from app.services.ollama_client import OllamaClient, OllamaServiceUnavailableError
 from app.services.authorization_service import AuthorizationService
 from app.services.data_access_service import DataAccessService
@@ -416,21 +417,11 @@ Answer:"""
             
         Validates: Requirements 10.3, 7.6
         """
-        details = {
-            'query': question,
-            'response': answer,
-            'document_ids': [str(doc_id) for doc_id in document_ids]
-        }
-        
-        if share_code:
-            details['share_code_used'] = share_code
-        
-        audit_entry = AuditLog(
-            user_id=user_id,
-            action=AuditAction.QUERY,
-            success=success,
-            details=details
+        audit_service = AuditService(self.db)
+        audit_service.log_query(
+            user_id=str(user_id),
+            query_text=question,
+            response_text=answer,
+            document_ids=[str(doc_id) for doc_id in document_ids],
+            share_code_used=share_code
         )
-        
-        self.db.add(audit_entry)
-        self.db.commit()

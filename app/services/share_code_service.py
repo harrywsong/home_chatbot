@@ -9,6 +9,7 @@ import pytz
 
 from app.models.share_code import ShareCode
 from app.models.document import Document
+from app.services.audit_service import AuditService
 from app.config import settings
 
 
@@ -164,7 +165,16 @@ class ShareCodeService:
             self.db.rollback()
             raise ShareCodeError(f"Failed to create share code: {str(e)}")
         
-        # Step 6: Return result
+        # Step 6: Log share code generation
+        audit_service = AuditService(self.db)
+        audit_service.log_share_code_generated(
+            user_id=str(user_id),
+            document_id=str(document_id),
+            share_code=code,
+            expires_at=expiry_time
+        )
+        
+        # Step 7: Return result
         return {
             'code': code,
             'document_id': str(document_id),
@@ -226,6 +236,16 @@ class ShareCodeService:
         try:
             self.db.commit()
             self.db.refresh(share_code)
+            
+            # Log share code usage
+            if user_id:
+                audit_service = AuditService(self.db)
+                audit_service.log_share_code_used(
+                    user_id=str(user_id),
+                    share_code=code,
+                    document_id=str(share_code.document_id),
+                    owner_id=str(share_code.owner_id)
+                )
         except Exception as e:
             self.db.rollback()
             # Even if tracking update fails, we still return valid
@@ -273,8 +293,21 @@ class ShareCodeService:
         
         # Delete the share code from database
         try:
+            # Store info before deletion for audit log
+            doc_id = str(share_code.document_id)
+            code_value = share_code.code
+            
             self.db.delete(share_code)
             self.db.commit()
+            
+            # Log share code revocation
+            audit_service = AuditService(self.db)
+            audit_service.log_share_code_revoked(
+                user_id=str(user_id),
+                share_code=code_value,
+                document_id=doc_id
+            )
+            
             return True
         except Exception as e:
             self.db.rollback()
@@ -342,6 +375,8 @@ class ShareCodeService:
             ShareCode.expires_at <= current_time
         ).all()
         
+        deleted_count = len(expired_codes)
+        
         for expired_code in expired_codes:
             self.db.delete(expired_code)
         
@@ -352,7 +387,14 @@ class ShareCodeService:
             self.db.rollback()
             raise ShareCodeError(f"Failed to refresh share codes: {str(e)}")
         
-        # Step 5: Return result
+        # Step 5: Log share code refresh
+        audit_service = AuditService(self.db)
+        audit_service.log_share_code_refresh(
+            refreshed_count=refreshed_count,
+            deleted_count=deleted_count
+        )
+        
+        # Step 6: Return result
         return {
             'refreshed_count': refreshed_count,
             'timestamp': current_time

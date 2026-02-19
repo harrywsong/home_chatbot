@@ -20,6 +20,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.models.document import Document, FileType, ProcessingStatus
 from app.models.chunk import VectorChunk
 from app.models.image import Image
+from app.services.audit_service import AuditService
 from app.services.document_parser import (
     validateFileSize,
     validateFileType,
@@ -224,6 +225,16 @@ class DocumentProcessingService:
             
             db.commit()
             logger.info(f"Document {document_id} processing completed successfully")
+            
+            # Log document upload to audit log
+            audit_service = AuditService(db)
+            audit_service.log_upload(
+                user_id=str(user_id),
+                document_id=str(document_id),
+                file_name=file_name,
+                file_type=file_type.value,
+                file_size=len(file_data)
+            )
             
             return {
                 'document_id': str(document_id),

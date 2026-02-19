@@ -477,24 +477,24 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test unauthorized deletion attempt
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-- [ ] 22. Implement admin service for superusers
-  - [ ] 22.1 Create user management functions
+- [x] 22. Implement admin service for superusers
+  - [x] 22.1 Create user management functions
     - Implement getAllUsers() for superusers
     - Implement createUser() with validation
     - Implement deleteUser() with cascade deletion
     - _Requirements: 3.2, 12.6, 19.1, 19.2, 19.4, 19.5, 19.6_
 
-  - [ ] 22.2 Create system statistics functions
+  - [x] 22.2 Create system statistics functions
     - Implement getSystemStats() for real-time metrics
     - Calculate total users, documents, queries, storage, active share codes
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-  - [ ] 22.3 Create user activity monitoring
+  - [x] 22.3 Create user activity monitoring
     - Implement viewUserActivity() for superusers
     - Return recent queries, uploads, and active share codes
     - _Requirements: 3.5_
 
-  - [ ] 22.4 Create audit log access
+  - [x] 22.4 Create audit log access
     - Implement getAuditLogs() with filtering
     - Support filters by userId, action, date range
     - _Requirements: 3.3_

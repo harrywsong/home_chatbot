@@ -260,8 +260,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test error handling
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 12. Implement document upload endpoint
-  - [ ] 12.1 Create POST /documents/upload endpoint
+- [x] 12. Implement document upload endpoint
+  - [x] 12.1 Create POST /documents/upload endpoint
     - Accept multipart file upload
     - Validate user session
     - Validate file size and type
@@ -269,13 +269,13 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Return document ID and processing status
     - _Requirements: 2.1, 14.1, 14.2, 14.3, 14.4, 14.5_
 
-  - [ ] 12.2 Create GET /documents endpoint
+  - [x] 12.2 Create GET /documents endpoint
     - Return list of user's documents with metadata
     - Filter by ownerId for regular users
     - Return all documents for superusers
     - _Requirements: 2.2, 3.1, 17.6_
 
-  - [ ] 12.3 Create GET /documents/{documentId} endpoint
+  - [x] 12.3 Create GET /documents/{documentId} endpoint
     - Return document details and metadata
     - Verify user has access to document
     - _Requirements: 2.3, 17.6_

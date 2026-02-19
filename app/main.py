@@ -37,13 +37,13 @@ async def health_check():
 
 
 # Import and include routers
-from app.routes import auth
+from app.routes import auth, documents
 
 app.include_router(auth.router, prefix="/auth", tags=["authentication"])
+app.include_router(documents.router, prefix="/documents", tags=["documents"])
 
 # Additional routers will be added in later tasks
-# from app.routes import documents, query, share_codes, admin
-# app.include_router(documents.router, prefix="/documents", tags=["documents"])
+# from app.routes import query, share_codes, admin
 # app.include_router(query.router, prefix="/query", tags=["query"])
 # app.include_router(share_codes.router, prefix="/share-codes", tags=["share-codes"])
 # app.include_router(admin.router, prefix="/admin", tags=["admin"])

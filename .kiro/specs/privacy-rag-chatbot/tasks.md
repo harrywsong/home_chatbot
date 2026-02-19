@@ -176,8 +176,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test file validation
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
 
-- [ ] 8. Implement text chunking algorithm
-  - [ ] 8.1 Create text chunking function
+- [x] 8. Implement text chunking algorithm
+  - [x] 8.1 Create text chunking function
     - Implement chunkText() with configurable chunk size and overlap
     - Preserve sentence boundaries where possible
     - Link chunks with previousChunkId and nextChunkId

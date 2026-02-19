@@ -495,3 +495,205 @@ def extractTextContent(file_data: bytes) -> Dict[str, any]:
         'encoding': detected_encoding,
         'metadata': metadata
     }
+
+
+def chunkText(
+    text: str,
+    chunk_size: int = 1000,
+    chunk_overlap: int = 200,
+    page_number: Optional[int] = None
+) -> List[Dict[str, any]]:
+    """
+    Split text into chunks with configurable size and overlap, preserving sentence boundaries.
+    
+    This function implements intelligent text chunking that:
+    - Maintains configurable chunk size and overlap for context preservation
+    - Preserves sentence boundaries where possible to maintain semantic coherence
+    - Links chunks bidirectionally (previousChunkId, nextChunkId) for context continuity
+    - Records position and page metadata for source tracking
+    
+    Args:
+        text: The text content to chunk
+        chunk_size: Maximum size of each chunk in characters (default: 1000)
+        chunk_overlap: Number of characters to overlap between chunks (default: 200)
+        page_number: Optional page number for the text (for PDF tracking)
+        
+    Returns:
+        List of chunk dictionaries, each containing:
+            - content: The text content of the chunk
+            - position: Zero-based position of chunk in document
+            - page_number: Page number if provided
+            - start_char: Starting character position in original text
+            - end_char: Ending character position in original text
+            - metadata: Additional metadata for the chunk
+            
+    Raises:
+        ValueError: If chunk_size <= 0 or chunk_overlap < 0 or chunk_overlap >= chunk_size
+        
+    Requirements: 5.1, 5.2, 5.3, 18.1, 18.2, 18.3, 18.4
+    
+    Example:
+        >>> text = "First sentence. Second sentence. Third sentence."
+        >>> chunks = chunkText(text, chunk_size=30, chunk_overlap=10)
+        >>> len(chunks)
+        2
+    """
+    # Validate parameters
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be greater than 0")
+    if chunk_overlap < 0:
+        raise ValueError("chunk_overlap must be non-negative")
+    if chunk_overlap >= chunk_size:
+        raise ValueError("chunk_overlap must be less than chunk_size")
+    
+    # Handle empty text
+    if not text or not text.strip():
+        return []
+    
+    # Normalize whitespace
+    text = text.strip()
+    
+    # Split text into sentences for boundary preservation
+    # Use multiple sentence delimiters
+    sentence_delimiters = ['. ', '! ', '? ', '.\n', '!\n', '?\n']
+    sentences = []
+    current_sentence = ""
+    
+    i = 0
+    while i < len(text):
+        current_sentence += text[i]
+        
+        # Check if we hit a sentence delimiter
+        delimiter_found = False
+        for delimiter in sentence_delimiters:
+            if text[i:i+len(delimiter)] == delimiter:
+                sentences.append(current_sentence)
+                current_sentence = ""
+                i += len(delimiter) - 1  # -1 because we'll increment at end of loop
+                delimiter_found = True
+                break
+        
+        i += 1
+    
+    # Add any remaining text as the last sentence
+    if current_sentence.strip():
+        sentences.append(current_sentence)
+    
+    # If no sentences were detected, treat entire text as one sentence
+    if not sentences:
+        sentences = [text]
+    
+    # Build chunks from sentences
+    chunks = []
+    current_chunk = ""
+    current_start_char = 0
+    position = 0
+    
+    i = 0
+    while i < len(sentences):
+        sentence = sentences[i]
+        
+        # Handle very long sentences that exceed chunk_size
+        if len(sentence) > chunk_size:
+            # Save current chunk if it exists
+            if current_chunk.strip():
+                chunks.append({
+                    'content': current_chunk.strip(),
+                    'position': position,
+                    'page_number': page_number,
+                    'start_char': current_start_char,
+                    'end_char': current_start_char + len(current_chunk),
+                    'metadata': {
+                        'sentence_count': current_chunk.count('.') + current_chunk.count('!') + current_chunk.count('?')
+                    }
+                })
+                position += 1
+                current_start_char = current_start_char + len(current_chunk)
+                current_chunk = ""
+            
+            # Split the long sentence into multiple chunks
+            sentence_start = 0
+            while sentence_start < len(sentence):
+                chunk_end = min(sentence_start + chunk_size, len(sentence))
+                chunk_content = sentence[sentence_start:chunk_end]
+                
+                chunks.append({
+                    'content': chunk_content.strip(),
+                    'position': position,
+                    'page_number': page_number,
+                    'start_char': current_start_char + sentence_start,
+                    'end_char': current_start_char + chunk_end,
+                    'metadata': {
+                        'sentence_count': 0,
+                        'split_sentence': True
+                    }
+                })
+                position += 1
+                
+                # Move forward with overlap
+                sentence_start += chunk_size - chunk_overlap
+            
+            current_start_char = current_start_char + len(sentence)
+            i += 1
+            continue
+        
+        # If adding this sentence would exceed chunk_size
+        if len(current_chunk) + len(sentence) > chunk_size and current_chunk:
+            # Save current chunk
+            chunks.append({
+                'content': current_chunk.strip(),
+                'position': position,
+                'page_number': page_number,
+                'start_char': current_start_char,
+                'end_char': current_start_char + len(current_chunk),
+                'metadata': {
+                    'sentence_count': current_chunk.count('.') + current_chunk.count('!') + current_chunk.count('?')
+                }
+            })
+            position += 1
+            
+            # Calculate overlap: take last chunk_overlap characters
+            if chunk_overlap > 0 and len(current_chunk) > chunk_overlap:
+                # Find a good break point for overlap (prefer sentence boundary)
+                overlap_text = current_chunk[-chunk_overlap:]
+                
+                # Try to find a sentence start in the overlap
+                best_break = 0
+                for delimiter in sentence_delimiters:
+                    idx = overlap_text.find(delimiter)
+                    if idx != -1 and idx > best_break:
+                        best_break = idx + len(delimiter)
+                
+                if best_break > 0:
+                    overlap_text = overlap_text[best_break:]
+                
+                current_chunk = overlap_text
+                current_start_char = current_start_char + len(current_chunk) - len(overlap_text)
+            else:
+                current_chunk = ""
+                current_start_char = current_start_char + len(current_chunk)
+        
+        # Add sentence to current chunk
+        current_chunk += sentence
+        i += 1
+    
+    # Add final chunk if there's remaining content
+    if current_chunk.strip():
+        chunks.append({
+            'content': current_chunk.strip(),
+            'position': position,
+            'page_number': page_number,
+            'start_char': current_start_char,
+            'end_char': current_start_char + len(current_chunk),
+            'metadata': {
+                'sentence_count': current_chunk.count('.') + current_chunk.count('!') + current_chunk.count('?')
+            }
+        })
+    
+    # Link chunks with previousChunkId and nextChunkId placeholders
+    # Note: Actual IDs will be assigned when chunks are stored in database
+    for i in range(len(chunks)):
+        chunks[i]['previous_chunk_position'] = i - 1 if i > 0 else None
+        chunks[i]['next_chunk_position'] = i + 1 if i < len(chunks) - 1 else None
+    
+    return chunks

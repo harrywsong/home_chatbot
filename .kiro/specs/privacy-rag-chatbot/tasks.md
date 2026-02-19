@@ -25,13 +25,13 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
   - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
 - [ ] 2. Implement authentication and session management
-  - [ ] 2.1 Create User model and database table
+  - [x] 2.1 Create User model and database table
     - Define User model with userId (UUID), username, passwordHash, role, createdAt, lastLogin
     - Implement database migrations for users table
     - Add username uniqueness constraint
     - _Requirements: 19.1, 19.2, 19.5_
 
-  - [ ] 2.2 Implement password hashing and authentication
+  - [x] 2.2 Implement password hashing and authentication
     - Create password hashing function using bcrypt with cost factor 12+
     - Implement authenticate() function to validate credentials
     - Create session token generation using PyJWT with 256-bit secure random
@@ -42,7 +42,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - **Property 12: Password Security**
     - **Validates: Requirements 1.5, 19.3**
 
-  - [ ] 2.4 Implement session management endpoints
+  - [x] 2.4 Implement session management endpoints
     - Create POST /auth/login endpoint
     - Create POST /auth/logout endpoint with session revocation
     - Create middleware for session validation on protected routes

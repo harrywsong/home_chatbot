@@ -1,0 +1,155 @@
+version: '3.8'
+
+services:
+  # PostgreSQL with pgvector extension
+  postgres:
+    image: pgvector/pgvector:pg14
+    container_name: privacy-rag-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-privacy_rag}
+      POSTGRES_USER: ${POSTGRES_USER:-raguser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raguser} -d ${POSTGRES_DB:-privacy_rag}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Raspberry Pi optimization: limit resources
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Ollama local LLM service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: privacy-rag-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    # Raspberry Pi optimization: limit resources
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    # Uncomment for GPU support on Raspberry Pi 5
+    # devices:
+    #   - /dev/dri:/dev/dri
+
+  # FastAPI application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: privacy-rag-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      # Database configuration
+      DATABASE_URL: postgresql://${POSTGRES_USER:-raguser}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-privacy_rag}
+      
+      # Ollama configuration
+      OLLAMA_ENDPOINT: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama2}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      OLLAMA_VISION_MODEL: ${OLLAMA_VISION_MODEL:-llava}
+      
+      # Security configuration
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
+      JWT_ALGORITHM: HS256
+      BCRYPT_COST_FACTOR: ${BCRYPT_COST_FACTOR:-12}
+      SESSION_EXPIRATION_HOURS: ${SESSION_EXPIRATION_HOURS:-24}
+      
+      # Application configuration
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-100}
+      MAX_IMAGE_SIZE_MB: ${MAX_IMAGE_SIZE_MB:-10}
+      CHUNK_SIZE: ${CHUNK_SIZE:-1000}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-200}
+      MAX_QUERY_RESULTS: ${MAX_QUERY_RESULTS:-50}
+      
+      # Privacy configuration
+      ALLOW_EXTERNAL_NETWORK: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    networks:
+      - internal
+      - external
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Raspberry Pi optimization: limit resources
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Optional: Ollama model downloader (run once)
+  ollama-setup:
+    image: ollama/ollama:latest
+    container_name: privacy-rag-ollama-setup
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - internal
+    entrypoint: /bin/sh
+    command: >
+      -c "
+      echo 'Pulling Ollama models...' &&
+      ollama pull ${OLLAMA_MODEL:-llama2} &&
+      ollama pull ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text} &&
+      ollama pull ${OLLAMA_VISION_MODEL:-llava} &&
+      echo 'Models downloaded successfully!'
+      "
+    profiles:
+      - setup
+
+networks:
+  # Internal network - no internet access for privacy
+  internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+  
+  # External network - only for app to accept connections
+  external:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  ollama_data:
+    driver: local

@@ -2,6 +2,20 @@
 
 A local-first, multi-modal document processing system designed for home use with strict privacy guarantees. The system processes documents (PDFs, Word files, Excel spreadsheets, text files, and images) entirely on local infrastructure using Ollama AI models.
 
+## 🚀 Quick Start with Docker (Recommended for Raspberry Pi)
+
+```bash
+# Run setup script
+./scripts/docker-setup.sh
+
+# Start services
+./scripts/docker-start.sh
+
+# Access at http://localhost:8000
+```
+
+**See [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md) for complete Docker deployment guide including Raspberry Pi optimization.**
+
 ## Features
 
 - **Multi-Modal Document Processing**: Support for PDF, Word, Excel, text files, and images
@@ -22,11 +36,30 @@ A local-first, multi-modal document processing system designed for home use with
 
 ## Prerequisites
 
+### Docker Deployment (Recommended)
+- Docker Engine 20.10+
+- Docker Compose 2.0+
+- 4GB+ RAM (8GB recommended for Raspberry Pi 5)
+- 20GB free disk space
+
+### Manual Installation
 1. **Python 3.10 or higher**
 2. **PostgreSQL 14 or higher** with pgvector extension
 3. **Ollama** installed and running locally
 
 ## Installation
+
+### Option 1: Docker Deployment (Recommended)
+
+See [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md) for complete instructions.
+
+Quick start:
+```bash
+./scripts/docker-setup.sh
+./scripts/docker-start.sh
+```
+
+### Option 2: Manual Installation
 
 ### 1. Clone the repository
 

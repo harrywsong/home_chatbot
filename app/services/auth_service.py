@@ -2,12 +2,16 @@
 import bcrypt
 import jwt
 import secrets
+import logging
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 
 from app.models.user import User, UserRole
 from app.config import settings
+from app.services.rate_limiter import auth_rate_limiter, RateLimitExceeded
+
+logger = logging.getLogger(__name__)
 
 
 class AuthenticationError(Exception):
@@ -144,6 +148,8 @@ class AuthService:
     def authenticate(self, username: str, password: str) -> Dict[str, Any]:
         """Authenticate a user with username and password.
         
+        Implements rate limiting to prevent brute force attacks.
+        
         Args:
             username: User's username
             password: User's plain text password
@@ -153,15 +159,48 @@ class AuthService:
             
         Raises:
             AuthenticationError: If credentials are invalid
+            RateLimitExceeded: If too many failed attempts
             
         Validates: Requirements 1.1, 1.2
         """
+        # Check rate limit before attempting authentication
+        try:
+            auth_rate_limiter.check_rate_limit(username)
+        except RateLimitExceeded as e:
+            logger.error(
+                f"Rate limit exceeded for username: {username}",
+                extra={
+                    "username": username,
+                    "retry_after": e.retry_after,
+                    "security_event": "auth_rate_limit_exceeded"
+                }
+            )
+            raise AuthenticationError(
+                f"Too many failed login attempts. Please try again in {e.retry_after} seconds."
+            )
+        
         # Query user from database
         user = self.db.query(User).filter(User.username == username).first()
         
         # Check if user exists and password is correct
         if not user or not self.verify_password(password, user.password_hash):
+            # Record failed attempt
+            auth_rate_limiter.record_attempt(username, success=False)
+            
+            remaining = auth_rate_limiter.get_remaining_attempts(username)
+            logger.warning(
+                f"Failed authentication attempt for username: {username}",
+                extra={
+                    "username": username,
+                    "remaining_attempts": remaining,
+                    "security_event": "auth_failure"
+                }
+            )
+            
             raise AuthenticationError("Invalid username or password")
+        
+        # Record successful attempt (clears rate limit)
+        auth_rate_limiter.record_attempt(username, success=True)
         
         # Update last login time
         user.last_login = datetime.utcnow()
@@ -172,6 +211,15 @@ class AuthService:
             user.user_id,
             user.username,
             user.role
+        )
+        
+        logger.info(
+            f"Successful authentication for username: {username}",
+            extra={
+                "username": username,
+                "user_id": str(user.user_id),
+                "role": user.role.value
+            }
         )
         
         return {

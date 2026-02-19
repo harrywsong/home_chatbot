@@ -1,8 +1,12 @@
 """Ollama client wrapper for local AI model interactions."""
 import httpx
 import base64
+import logging
 from typing import List, Optional, Dict, Any
 from app.config import settings
+from app.services.network_monitor import network_monitor
+
+logger = logging.getLogger(__name__)
 
 
 class OllamaServiceUnavailableError(Exception):
@@ -48,6 +52,16 @@ class OllamaClient:
         """
         url = f"{self.base_url}{endpoint}"
         request_timeout = timeout or self.timeout
+        
+        # Validate network connection is local only
+        if not network_monitor.validate_connection(url):
+            logger.error(f"SECURITY: Blocked non-local Ollama connection to {url}")
+            raise OllamaServiceUnavailableError(
+                f"Connection to {url} blocked by network monitor. "
+                f"Only local connections are allowed for privacy."
+            )
+        
+        network_monitor.log_connection_attempt(url, True, context="ollama_request")
         
         try:
             with httpx.Client(timeout=request_timeout) as client:

@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     share_code_refresh_time: str = Field(default="00:00:00", alias="SHARE_CODE_REFRESH_TIME")
     share_code_timezone: str = Field(default="US/Eastern", alias="SHARE_CODE_TIMEZONE")
     
+    # Rate Limiting
+    auth_max_attempts: int = Field(default=5, alias="AUTH_MAX_ATTEMPTS")
+    auth_window_seconds: int = Field(default=300, alias="AUTH_WINDOW_SECONDS")
+    auth_lockout_seconds: int = Field(default=900, alias="AUTH_LOCKOUT_SECONDS")
+    
     class Config:
         env_file = ".env"
         case_sensitive = False

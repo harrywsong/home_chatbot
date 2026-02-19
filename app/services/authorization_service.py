@@ -4,10 +4,18 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 import uuid
+import logging
 
 from app.models.user import User, UserRole
 from app.models.document import Document
 from app.models.share_code import ShareCode
+from app.services.security_exceptions import (
+    handle_unauthorized_document_access,
+    handle_unauthorized_user_access,
+    handle_unauthorized_admin_access
+)
+
+logger = logging.getLogger(__name__)
 
 
 class AccessDeniedError(Exception):
@@ -226,25 +234,40 @@ class AuthorizationService:
     def verify_document_ownership(
         self,
         user_id: uuid.UUID,
-        document_id: uuid.UUID
+        document_id: uuid.UUID,
+        raise_on_failure: bool = False
     ) -> bool:
         """Verify that a user owns a specific document.
         
         Args:
             user_id: UUID of the user
             document_id: UUID of the document
+            raise_on_failure: If True, raise exception on unauthorized access
             
         Returns:
             True if user owns the document, False otherwise
             
-        Validates: Requirement 12.1
+        Raises:
+            UnauthorizedAccessError: If raise_on_failure=True and access denied
+            
+        Validates: Requirement 12.1, 13.6
         """
         doc = self.db.query(Document).filter(
             Document.document_id == document_id,
             Document.owner_id == user_id
         ).first()
         
-        return doc is not None
+        is_owner = doc is not None
+        
+        if not is_owner and raise_on_failure:
+            # Log and raise without revealing document existence
+            raise handle_unauthorized_document_access(
+                user_id=str(user_id),
+                document_id=str(document_id),
+                action="access"
+            )
+        
+        return is_owner
     
     def is_superuser(self, user_id: uuid.UUID) -> bool:
         """Check if a user has superuser role.
@@ -263,3 +286,76 @@ class AuthorizationService:
             return False
         
         return user.role == UserRole.SUPERUSER
+
+    def verify_superuser_access(
+        self,
+        user_id: uuid.UUID,
+        endpoint: str,
+        raise_on_failure: bool = True
+    ) -> bool:
+        """Verify that a user has superuser access.
+        
+        Args:
+            user_id: UUID of the user
+            endpoint: Endpoint being accessed (for logging)
+            raise_on_failure: If True, raise exception on unauthorized access
+            
+        Returns:
+            True if user is superuser, False otherwise
+            
+        Raises:
+            UnauthorizedAccessError: If raise_on_failure=True and not superuser
+            
+        Validates: Requirements 3.1, 3.2, 13.6
+        """
+        is_super = self.is_superuser(user_id)
+        
+        if not is_super and raise_on_failure:
+            raise handle_unauthorized_admin_access(
+                user_id=str(user_id),
+                endpoint=endpoint
+            )
+        
+        return is_super
+    
+    def verify_document_access(
+        self,
+        user_id: uuid.UUID,
+        document_id: uuid.UUID,
+        share_code: Optional[str] = None,
+        raise_on_failure: bool = True
+    ) -> bool:
+        """Verify that a user can access a document.
+        
+        Checks ownership, share codes, and superuser status.
+        
+        Args:
+            user_id: UUID of the user
+            document_id: UUID of the document
+            share_code: Optional share code for access
+            raise_on_failure: If True, raise exception on unauthorized access
+            
+        Returns:
+            True if user can access document, False otherwise
+            
+        Raises:
+            UnauthorizedAccessError: If raise_on_failure=True and access denied
+            
+        Validates: Requirements 2.3, 13.6
+        """
+        result = self.check_permissions(
+            user_id=user_id,
+            document_id=document_id,
+            share_code=share_code
+        )
+        
+        has_access = result['allowed']
+        
+        if not has_access and raise_on_failure:
+            raise handle_unauthorized_document_access(
+                user_id=str(user_id),
+                document_id=str(document_id),
+                action="access"
+            )
+        
+        return has_access

@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.config import settings
 from app.scheduler import start_scheduler, stop_scheduler
+from app.middleware import SecurityMiddleware
 
 
 @asynccontextmanager
@@ -23,6 +24,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Add security middleware
+app.add_middleware(SecurityMiddleware)
 
 # Configure CORS for local access only
 app.add_middleware(

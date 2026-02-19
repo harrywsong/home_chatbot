@@ -267,6 +267,47 @@ class AdminService:
             'share_codes_deleted': share_code_count
         }
     
+    # Document Management Functions
+    
+    def get_all_documents(self, requesting_user_id: str) -> List[Dict[str, Any]]:
+        """Get all documents across all users.
+        
+        Args:
+            requesting_user_id: UUID of the superuser requesting documents
+            
+        Returns:
+            List of document dictionaries with owner information
+            
+        Raises:
+            PermissionDeniedError: If requesting user is not a superuser
+            
+        Validates: Requirement 3.1
+        """
+        # Verify superuser permissions
+        self._verify_superuser(requesting_user_id)
+        
+        # Query all documents with owner information
+        documents = self.db.query(Document, User).join(
+            User, Document.owner_id == User.user_id
+        ).all()
+        
+        # Format document data
+        document_list = []
+        for doc, owner in documents:
+            document_list.append({
+                'document_id': str(doc.document_id),
+                'owner_id': str(doc.owner_id),
+                'owner_username': owner.username,
+                'file_name': doc.file_name,
+                'file_type': doc.file_type.value,
+                'upload_date': doc.upload_date.isoformat(),
+                'size': doc.size,
+                'status': doc.status.value,
+                'chunk_count': len(doc.chunks) if doc.chunks else 0
+            })
+        
+        return document_list
+    
     # System Statistics Functions (Task 22.2)
     
     def get_system_stats(self, requesting_user_id: str) -> Dict[str, Any]:

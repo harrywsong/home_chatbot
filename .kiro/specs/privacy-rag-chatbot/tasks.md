@@ -512,38 +512,38 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test getAuditLogs() with filters
     - _Requirements: 3.2, 3.3, 3.5, 19.1, 19.2, 19.4, 19.5, 19.6, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-- [ ] 23. Implement admin endpoints
-  - [ ] 23.1 Create GET /admin/users endpoint
+- [x] 23. Implement admin endpoints
+  - [x] 23.1 Create GET /admin/users endpoint
     - Require superuser role
     - Return all users with metadata
     - _Requirements: 3.2, 19.6_
 
-  - [ ] 23.2 Create POST /admin/users endpoint
+  - [x] 23.2 Create POST /admin/users endpoint
     - Require superuser role
     - Create new user with validation
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
 
-  - [ ] 23.3 Create DELETE /admin/users/{userId} endpoint
+  - [x] 23.3 Create DELETE /admin/users/{userId} endpoint
     - Require superuser role
     - Delete user and all associated data
     - _Requirements: 12.6_
 
-  - [ ] 23.4 Create GET /admin/documents endpoint
+  - [x] 23.4 Create GET /admin/documents endpoint
     - Require superuser role
     - Return all documents across all users
     - _Requirements: 3.1_
 
-  - [ ] 23.5 Create GET /admin/audit-logs endpoint
+  - [x] 23.5 Create GET /admin/audit-logs endpoint
     - Require superuser role
     - Return audit logs with filtering
     - _Requirements: 3.3_
 
-  - [ ] 23.6 Create GET /admin/stats endpoint
+  - [x] 23.6 Create GET /admin/stats endpoint
     - Require superuser role
     - Return system statistics
     - _Requirements: 3.4, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-  - [ ] 23.7 Create GET /admin/users/{userId}/activity endpoint
+  - [x] 23.7 Create GET /admin/users/{userId}/activity endpoint
     - Require superuser role
     - Return user activity details
     - _Requirements: 3.5_

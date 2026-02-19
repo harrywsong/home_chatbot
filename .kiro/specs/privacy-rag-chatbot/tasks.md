@@ -316,8 +316,8 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test source citation
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7_
 
-- [ ] 14. Implement RAG query endpoint
-  - [ ] 14.1 Create POST /query endpoint
+- [x] 14. Implement RAG query endpoint
+  - [x] 14.1 Create POST /query endpoint
     - Accept query text and optional share code
     - Validate user session
     - Determine accessible documents (own + share code)
@@ -325,7 +325,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Return answer, sources, confidence, and processing time
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7_
 
-- [ ] 15. Checkpoint - Ensure RAG query system is working
+- [x] 15. Checkpoint - Ensure RAG query system is working
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 16. Implement share code service

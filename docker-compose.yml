@@ -6,6 +6,8 @@ services:
     image: pgvector/pgvector:pg14
     container_name: privacy-rag-postgres
     restart: unless-stopped
+    ports:
+      - "5433:5432"  # Expose for local development and testing (using 5433 to avoid conflict)
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-privacy_rag}
       POSTGRES_USER: ${POSTGRES_USER:-raguser}
@@ -16,6 +18,7 @@ services:
       - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
     networks:
       - internal
+      - external  # Add external network for local development access
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raguser} -d ${POSTGRES_DB:-privacy_rag}"]
       interval: 10s

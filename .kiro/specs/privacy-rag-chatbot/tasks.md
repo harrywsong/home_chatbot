@@ -195,21 +195,21 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test chunk linking (previousChunkId/nextChunkId)
     - _Requirements: 5.1, 5.2, 5.3, 18.1, 18.2_
 
-- [ ] 9. Implement image analysis with Ollama vision
-  - [ ] 9.1 Create image analyzer component
+- [x] 9. Implement image analysis with Ollama vision
+  - [x] 9.1 Create image analyzer component
     - Implement analyzeImage() function using Ollama vision model
     - Generate natural language descriptions for images
     - Extract OCR text from images with visible text
     - Classify image types (receipt, certificate, embedded, standalone)
     - _Requirements: 6.1, 6.2_
 
-  - [ ] 9.2 Implement structured data extraction
+  - [x] 9.2 Implement structured data extraction
     - Create parseReceiptData() for receipt images (merchant, date, total, items)
     - Create parseCertificateData() for certificates (issuer, recipient, dates, number)
     - Handle extraction failures gracefully
     - _Requirements: 6.3, 6.4_
 
-  - [ ] 9.3 Add image analysis timeout handling
+  - [x] 9.3 Add image analysis timeout handling
     - Implement timeout for vision model calls (30 seconds)
     - Continue document processing if image analysis fails
     - Mark images as "analysis pending" on timeout

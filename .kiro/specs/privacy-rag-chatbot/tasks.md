@@ -370,20 +370,20 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test revocation
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
 
-- [ ] 17. Implement share code endpoints
-  - [ ] 17.1 Create POST /share-codes endpoint
+- [x] 17. Implement share code endpoints
+  - [x] 17.1 Create POST /share-codes endpoint
     - Accept documentId
     - Verify user owns document
     - Generate share code
     - Return code and expiration time
     - _Requirements: 8.1, 8.2, 8.3_
 
-  - [ ] 17.2 Create GET /share-codes endpoint
+  - [x] 17.2 Create GET /share-codes endpoint
     - Return list of user's active share codes
     - Include document names and expiration times
     - _Requirements: 8.1_
 
-  - [ ] 17.3 Create DELETE /share-codes/{code} endpoint
+  - [x] 17.3 Create DELETE /share-codes/{code} endpoint
     - Verify user owns the document
     - Revoke share code
     - _Requirements: 8.6_

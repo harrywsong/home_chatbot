@@ -156,7 +156,8 @@ def test_query_endpoint_empty_question(setup_database):
         headers={"Authorization": f"Bearer {auth_token}"}
     )
     
-    assert response.status_code == 400
+    # FastAPI returns 422 for validation errors
+    assert response.status_code == 422
     assert 'detail' in response.json()
 
 

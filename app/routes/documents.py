@@ -286,3 +286,186 @@ async def get_document(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to retrieve document: {str(e)}"
         )
+
+
+class DocumentDeletionResponse(BaseModel):
+    """Document deletion response model."""
+    success: bool
+    message: str
+    document_id: str
+    chunks_deleted: int
+    images_deleted: int
+    share_codes_deleted: int
+
+
+@router.delete("/{document_id}", response_model=DocumentDeletionResponse, status_code=status.HTTP_200_OK)
+async def delete_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """Delete a document and all associated data.
+
+    Verifies user owns the document (or is superuser) before deletion.
+    Deletes document record, all chunks, images, and share codes.
+
+    Args:
+        document_id: UUID of the document to delete
+        db: Database session
+        current_user: Current authenticated user
+
+    Returns:
+        DocumentDeletionResponse with deletion details
+
+    Raises:
+        HTTPException: 404 if document not found, 403 if access denied
+
+    Validates: Requirements 12.1, 12.7
+    """
+    try:
+        from app.services.document_deletion_service import (
+            DocumentDeletionService,
+            DocumentDeletionError
+        )
+
+        user_id = uuid.UUID(current_user['user_id'])
+        doc_id = uuid.UUID(document_id)
+
+        # Initialize deletion service
+        deletion_service = DocumentDeletionService()
+
+        # Delete document
+        result = deletion_service.deleteDocument(
+            db=db,
+            user_id=user_id,
+            document_id=doc_id
+        )
+
+        return DocumentDeletionResponse(
+            success=True,
+            message="Document deleted successfully",
+            document_id=result['document_id'],
+            chunks_deleted=result['chunks_deleted'],
+            images_deleted=result['images_deleted'],
+            share_codes_deleted=result['share_codes_deleted']
+        )
+
+    except DocumentDeletionError as e:
+        error_msg = str(e)
+        if "not found" in error_msg.lower():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=error_msg
+            )
+        elif "permission denied" in error_msg.lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=error_msg
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=error_msg
+            )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid document ID format: {str(e)}"
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete document: {str(e)}"
+        )
+
+
+
+class DocumentDeletionResponse(BaseModel):
+    """Document deletion response model."""
+    success: bool
+    message: str
+    document_id: str
+    chunks_deleted: int
+    images_deleted: int
+    share_codes_deleted: int
+
+
+@router.delete("/{document_id}", response_model=DocumentDeletionResponse, status_code=status.HTTP_200_OK)
+async def delete_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """Delete a document and all associated data.
+    
+    Verifies user owns the document (or is superuser) before deletion.
+    Deletes document record, all chunks, images, and share codes.
+    
+    Args:
+        document_id: UUID of the document to delete
+        db: Database session
+        current_user: Current authenticated user
+        
+    Returns:
+        DocumentDeletionResponse with deletion details
+        
+    Raises:
+        HTTPException: 404 if document not found, 403 if access denied
+        
+    Validates: Requirements 12.1, 12.7
+    """
+    try:
+        from app.services.document_deletion_service import (
+            DocumentDeletionService,
+            DocumentDeletionError
+        )
+        
+        user_id = uuid.UUID(current_user['user_id'])
+        doc_id = uuid.UUID(document_id)
+        
+        # Initialize deletion service
+        deletion_service = DocumentDeletionService()
+        
+        # Delete document
+        result = deletion_service.deleteDocument(
+            db=db,
+            user_id=user_id,
+            document_id=doc_id
+        )
+        
+        return DocumentDeletionResponse(
+            success=True,
+            message="Document deleted successfully",
+            document_id=result['document_id'],
+            chunks_deleted=result['chunks_deleted'],
+            images_deleted=result['images_deleted'],
+            share_codes_deleted=result['share_codes_deleted']
+        )
+        
+    except DocumentDeletionError as e:
+        error_msg = str(e)
+        if "not found" in error_msg.lower():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=error_msg
+            )
+        elif "permission denied" in error_msg.lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=error_msg
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=error_msg
+            )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid document ID format: {str(e)}"
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete document: {str(e)}"
+        )

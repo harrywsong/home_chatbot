@@ -443,11 +443,11 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test all action types logged
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-- [ ] 20. Checkpoint - Ensure audit logging is comprehensive
+- [x] 20. Checkpoint - Ensure audit logging is comprehensive
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 21. Implement document deletion
-  - [ ] 21.1 Create document deletion service
+- [x] 21. Implement document deletion
+  - [x] 21.1 Create document deletion service
     - Implement deleteDocument() function
     - Verify user owns document (or is superuser)
     - Delete document record
@@ -456,7 +456,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Invalidate all share codes for document
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 
-  - [ ] 21.2 Create DELETE /documents/{documentId} endpoint
+  - [x] 21.2 Create DELETE /documents/{documentId} endpoint
     - Validate user session and ownership
     - Call deleteDocument() service
     - Log deletion in audit log

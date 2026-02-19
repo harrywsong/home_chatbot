@@ -105,8 +105,8 @@ class TestShareCodeRefresh:
         assert mock_code1.expires_at > current_time
         assert mock_code2.expires_at > current_time
         
-        # Verify commit was called
-        mock_db_session.commit.assert_called_once()
+        # Verify commit was called (once for refresh, once for audit log)
+        assert mock_db_session.commit.call_count == 2
     
     def test_refresh_all_share_codes_deletes_expired_codes(
         self, share_code_service, mock_db_session
@@ -158,8 +158,8 @@ class TestShareCodeRefresh:
         mock_db_session.delete.assert_any_call(mock_expired1)
         mock_db_session.delete.assert_any_call(mock_expired2)
         
-        # Verify commit was called
-        mock_db_session.commit.assert_called_once()
+        # Verify commit was called (once for deletion, once for audit log)
+        assert mock_db_session.commit.call_count == 2
     
     def test_refresh_all_share_codes_handles_no_active_codes(
         self, share_code_service, mock_db_session
@@ -179,8 +179,8 @@ class TestShareCodeRefresh:
         assert result['refreshed_count'] == 0
         assert isinstance(result['timestamp'], datetime)
         
-        # Verify commit was still called
-        mock_db_session.commit.assert_called_once()
+        # Verify commit was still called (once for refresh, once for audit log)
+        assert mock_db_session.commit.call_count == 2
     
     def test_refresh_all_share_codes_ensures_uniqueness(
         self, share_code_service, mock_db_session

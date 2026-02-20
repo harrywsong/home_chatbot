@@ -593,7 +593,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Document firewall configuration for privacy
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-- [ ] 27. Integration testing and end-to-end workflows
+- [x] 27. Integration testing and end-to-end workflows
   - [ ]* 27.1 Write integration test for document upload and query
     - Test complete workflow: upload PDF → process → query → verify response
     - Test with multiple file types
@@ -622,7 +622,7 @@ This implementation plan creates a local-first, privacy-focused RAG chatbot syst
     - Test: User1 uploads → User2 queries with share code → verify access granted
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 8.4_
 
-- [ ] 28. Final checkpoint and system validation
+- [x] 28. Final checkpoint and system validation
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

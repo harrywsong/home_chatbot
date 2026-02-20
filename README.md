@@ -109,11 +109,18 @@ cp .env.example .env
 # Edit .env with your configuration
 ```
 
-### 6. Run database migrations
+### 6. Run database setup
 
 ```bash
-alembic upgrade head
+python scripts/complete_setup.py
 ```
+
+This will:
+- Create all database tables
+- Enable pgvector extension
+- Create an initial superuser (username: `admin`, password: `admin123`)
+
+**⚠️ Change the default admin password after first login!**
 
 ### 7. Install and configure Ollama
 
